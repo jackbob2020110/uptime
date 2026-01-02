@@ -119,6 +119,8 @@ class UptimeKumaServer {
         UptimeKumaServer.monitorTypeList["mongodb"] = new MongodbMonitorType();
         UptimeKumaServer.monitorTypeList["rabbitmq"] = new RabbitMqMonitorType();
         UptimeKumaServer.monitorTypeList["manual"] = new ManualMonitorType();
+        UptimeKumaServer.monitorTypeList["websocket"] = new WebSocketMonitorType();
+        UptimeKumaServer.monitorTypeList["certificate"] = new CertificateMonitorType();
 
         // Allow all CORS origins (polling) in development
         let cors = undefined;
@@ -560,4 +562,6 @@ const { SNMPMonitorType } = require("./monitor-types/snmp");
 const { MongodbMonitorType } = require("./monitor-types/mongodb");
 const { RabbitMqMonitorType } = require("./monitor-types/rabbitmq");
 const { ManualMonitorType } = require("./monitor-types/manual");
+const { CertificateMonitorType } = require("./monitor-types/certificate");
 const Monitor = require("./model/monitor");
+const WebSocketMonitorType = require("./monitor-types/websocket");

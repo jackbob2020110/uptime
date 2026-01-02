@@ -1,0 +1,10 @@
+                            "websocketUrl": "WebSocket URL",
+    "websocketUrlPlaceholder": "ws://localhost:8080",
+    "websocketUrlDescription": "WebSocket connection URL (e.g., ws://localhost:8080 or wss://example.com)",
+    "websocketSubprotocol": "Subprotocol (Optional)",
+    "websocketSubprotocolPlaceholder": "",
+    "websocketSubprotocolDescription": "WebSocket subprotocol if required (e.g., chat, superchat)",
+    "websocketMessage": "Test Message (Optional)",
+    "websocketMessageDescription": "Message to send after connection is established (leave empty to not send any message)",
+    "websocketExpectedResponse": "Expected Response (Optional)",
+    "websocketExpectedResponseDescription": "Optional: Check if the response contains this text"

@@ -166,7 +166,18 @@ class Monitor extends BeanModel {
             ping_numeric: this.isPingNumeric(),
             ping_count: this.ping_count,
             ping_per_request_timeout: this.ping_per_request_timeout,
+
+            // certificate monitor options
+            cert_domains: this.cert_domains,
+            cert_port: this.cert_port,
+            cert_expiry_days: this.cert_expiry_days,
+            cert_sni: this.cert_sni,
         };
+
+        // Debug log for certificate monitors
+        if (this.type === "certificate") {
+            log.debug("monitor", `Certificate monitor toJSON: cert_domains="${this.cert_domains}", cert_port=${this.cert_port}, cert_expiry_days="${this.cert_expiry_days}"`);
+        }
 
         if (includeSensitiveData) {
             data = {
@@ -199,6 +210,10 @@ class Monitor extends BeanModel {
                 kafkaProducerSaslOptions: JSON.parse(this.kafkaProducerSaslOptions),
                 rabbitmqUsername: this.rabbitmqUsername,
                 rabbitmqPassword: this.rabbitmqPassword,
+
+                // certificate monitor sensitive data
+                cert_client_cert: this.cert_client_cert,
+                cert_client_key: this.cert_client_key,
             };
         }
 

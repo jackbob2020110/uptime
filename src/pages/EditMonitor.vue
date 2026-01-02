@@ -42,6 +42,12 @@
                                         <option value="dns">
                                             DNS
                                         </option>
+                                        <option value="websocket">
+                                            WebSocket
+                                        </option>
+                                        <option value="certificate">
+                                            SSL Certificate
+                                        </option>
                                         <option value="docker">
                                             {{ $t("Docker Container") }}
                                         </option>
@@ -354,6 +360,30 @@
                                 </select>
                             </div>
 
+                            <!-- WebSocket Monitor Type -->
+                            <div v-if="monitor.type === 'websocket'" class="my-3">
+                                <label for="url" class="form-label">WebSocket URL</label>
+                                <input id="url" v-model="monitor.url" type="text" class="form-control" placeholder="ws://localhost:8080 or wss://example.com" required>
+                                <div class="form-text">WebSocket connection URL (start with ws:// or wss://)</div>
+                            </div>
+
+                            <div v-if="monitor.type === 'websocket'" class="my-3">
+                                <label for="headers" class="form-label">WebSocket Configuration (JSON)</label>
+                                <textarea id="headers" v-model="monitor.headers" class="form-control" rows="3" placeholder='{"websocketSubprotocol":"chat","websocketMessage":"ping","websocketExpectedResponse":"pong"}'></textarea>
+                                <div class="form-text">JSON object with websocketSubprotocol, websocketMessage, websocketExpectedResponse</div>
+                            </div>
+
+                            <div v-if="monitor.type === 'websocket'" class="my-3">
+                                <label for="keyword" class="form-label">Expected Response (Alternative)</label>
+                                <input id="keyword" v-model="monitor.keyword" type="text" class="form-control" placeholder="pong">
+                                <div class="form-text">Alternative: Simple text to check in WebSocket response</div>
+                            </div>
+
+                            <div v-if="monitor.type === 'websocket'" class="my-3">
+                                <div class="alert alert-info" role="alert">
+                                    <strong>Note:</strong> For WebSocket monitoring, use the URL field for WebSocket URL, Headers field for JSON configuration, and Keyword field for response validation.
+                                </div>
+                            </div>                            
                             <div v-if="monitor.type === 'smtp'" class="my-3">
                                 <label for="smtp_security" class="form-label">{{ $t("SMTP Security") }}</label>
                                 <select id="smtp_security" v-model="monitor.smtpSecurity" class="form-select">
@@ -442,6 +472,77 @@
                                         {{ $t("rrtypeDescription") }}
                                     </div>
                                 </div>
+                            </template>
+
+                            <!-- Certificate Monitor Configuration -->
+                            <!-- For Certificate Type -->
+                            <template v-if="monitor.type === 'certificate'">
+                                <div class="my-3">
+                                    <label for="cert_domains" class="form-label">{{ $t("Domains") }}</label>
+                                    <textarea id="cert_domains" v-model="monitor.cert_domains" class="form-control" :placeholder="$t('Enter domains, one per line')" rows="3" required></textarea>
+                                    <div class="form-text">
+                                        {{ $t("certDomainsDescription") }}
+                                    </div>
+                                </div>
+
+                                <div class="my-3">
+                                    <label for="cert_port" class="form-label">{{ $t("Port") }}</label>
+                                    <input id="cert_port" v-model="monitor.cert_port" type="number" class="form-control" min="1" max="65535" step="1" :placeholder="443">
+                                    <div class="form-text">
+                                        {{ $t("certPortDescription") }}
+                                    </div>
+                                </div>
+
+                                <div class="my-3">
+                                    <label for="cert_expiry_days" class="form-label">{{ $t("Expiry Alert Days") }}</label>
+                                    <VueMultiselect
+                                        id="cert_expiry_days"
+                                        v-model="monitor.cert_expiry_days"
+                                        :options="[30, 60, 90]"
+                                        :multiple="true"
+                                        :close-on-select="true"
+                                        :clear-on-select="false"
+                                        :preserve-search="false"
+                                        :placeholder="$t('Select expiry alert days')"
+                                        :preselect-first="false"
+                                        :max-height="500"
+                                        :taggable="true"
+                                        :taggable-placeholder="$t('Press Enter to add custom day')"
+                                    ></VueMultiselect>
+                                    <div class="form-text">
+                                        {{ $t("certExpiryDaysDescription") }}
+                                    </div>
+                                </div>
+
+                                <div class="my-3">
+                                    <label for="cert_sni" class="form-label">{{ $t("SNI (Server Name Indication)") }}</label>
+                                    <input id="cert_sni" v-model="monitor.cert_sni" type="text" class="form-control" :placeholder="$t('Optional SNI name')">
+                                    <div class="form-text">
+                                        {{ $t("certSniDescription") }}
+                                    </div>
+                                </div>
+
+                                <div class="my-3 form-check">
+                                    <input id="cert_use_client_cert" v-model="certUseClientCert" class="form-check-input" type="checkbox">
+                                    <label class="form-check-label" for="cert_use_client_cert">
+                                        {{ $t("Use Client Certificate") }}
+                                    </label>
+                                    <div class="form-text">
+                                        {{ $t("certUseClientCertDescription") }}
+                                    </div>
+                                </div>
+
+                                <template v-if="certUseClientCert">
+                                    <div class="my-3">
+                                        <label for="cert_client_cert" class="form-label">{{ $t("Client Certificate") }}</label>
+                                        <textarea id="cert_client_cert" v-model="monitor.cert_client_cert" class="form-control" :placeholder="$t('PEM format client certificate')" rows="5"></textarea>
+                                    </div>
+
+                                    <div class="my-3">
+                                        <label for="cert_client_key" class="form-label">{{ $t("Client Private Key") }}</label>
+                                        <textarea id="cert_client_key" v-model="monitor.cert_client_key" class="form-control" :placeholder="$t('PEM format private key')" rows="5"></textarea>
+                                    </div>
+                                </template>
                             </template>
 
                             <!-- Docker Container Name / ID -->
@@ -1225,7 +1326,13 @@ const monitorDefaults = {
     rabbitmqNodes: [],
     rabbitmqUsername: "",
     rabbitmqPassword: "",
-    conditions: []
+    conditions: [],
+    cert_domains: null,
+    cert_port: 443,
+    cert_expiry_days: [],
+    cert_sni: null,
+    cert_client_cert: null,
+    cert_client_key: null
 };
 
 export default {
@@ -1267,6 +1374,7 @@ export default {
             },
             draftGroupName: null,
             remoteBrowsersEnabled: false,
+            certUseClientCert: false,
         };
     },
 
@@ -1616,6 +1724,8 @@ message HealthCheckResponse {
                     this.monitor.port = "1812";
                 } else if (this.monitor.type === "snmp") {
                     this.monitor.port = "161";
+                } else if (this.monitor.type === "certificate") {
+                    this.monitor.port = "443";
                 } else {
                     this.monitor.port = undefined;
                 }
@@ -1627,6 +1737,9 @@ message HealthCheckResponse {
                     // snmp is not expected to be executed via the internet => we can choose a lower default timeout
                     this.monitor.timeout = 5;
                 } else if (this.monitor.type === "ping") {
+                    this.monitor.timeout = 10;
+                } else if (this.monitor.type === "certificate") {
+                    // Certificate checks are usually quick
                     this.monitor.timeout = 10;
                 } else {
                     this.monitor.timeout = 48;
@@ -1818,6 +1931,19 @@ message HealthCheckResponse {
                                 this.monitor.timeout = ~~(this.monitor.interval * 8) / 10;
                             }
                         }
+
+                        // Handle certificate expiry days - convert string to array
+                        if (this.monitor.type === "certificate" && this.monitor.cert_expiry_days && typeof this.monitor.cert_expiry_days === "string") {
+                            this.monitor.cert_expiry_days = this.monitor.cert_expiry_days.split(',').map(day => {
+                                const parsed = parseInt(day.trim());
+                                return isNaN(parsed) ? 0 : parsed;
+                            }).filter(day => day > 0);
+                        }
+
+                        // Initialize certificate expiry days if empty
+                        if (this.monitor.type === "certificate" && (!this.monitor.cert_expiry_days || this.monitor.cert_expiry_days.length === 0)) {
+                            this.monitor.cert_expiry_days = [30];
+                        }
                     } else {
                         this.$root.toastError(res.msg);
                     }
@@ -1884,6 +2010,44 @@ message HealthCheckResponse {
                 }
             }
 
+            // Validate certificate monitor fields
+            if (this.monitor.type === "certificate") {
+                if (!this.monitor.cert_domains || this.monitor.cert_domains.trim() === "") {
+                    toast.error(this.$t("certDomainsRequired"));
+                    return false;
+                }
+
+                if (this.monitor.cert_port && (this.monitor.cert_port < 1 || this.monitor.cert_port > 65535)) {
+                    toast.error(this.$t("certPortInvalid"));
+                    return false;
+                }
+
+                if (!this.monitor.cert_expiry_days || this.monitor.cert_expiry_days.length === 0) {
+                    toast.error(this.$t("certExpiryDaysRequired"));
+                    return false;
+                }
+
+                // Validate expiry days are positive numbers
+                for (const day of this.monitor.cert_expiry_days) {
+                    if (isNaN(day) || day <= 0) {
+                        toast.error(this.$t("certExpiryDaysInvalid"));
+                        return false;
+                    }
+                }
+
+                // If client certificate is enabled, both cert and key must be provided
+                if (this.certUseClientCert) {
+                    if (!this.monitor.cert_client_cert || this.monitor.cert_client_cert.trim() === "") {
+                        toast.error(this.$t("certClientCertRequired"));
+                        return false;
+                    }
+                    if (!this.monitor.cert_client_key || this.monitor.cert_client_key.trim() === "") {
+                        toast.error(this.$t("certClientKeyRequired"));
+                        return false;
+                    }
+                }
+            }
+
             return true;
         },
 
@@ -1928,6 +2092,11 @@ message HealthCheckResponse {
 
             if (this.monitor.url) {
                 this.monitor.url = this.monitor.url.trim();
+            }
+
+            // Convert certificate expiry days array to comma-separated string
+            if (this.monitor.type === "certificate" && Array.isArray(this.monitor.cert_expiry_days)) {
+                this.monitor.cert_expiry_days = this.monitor.cert_expiry_days.join(",");
             }
 
             let createdNewParent = false;
